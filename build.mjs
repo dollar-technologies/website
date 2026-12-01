@@ -1,7 +1,7 @@
 // Builds the static site into dist/. No dependencies: `node build.mjs`.
 import { mkdirSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { site, services, engagements, guarantees, process as steps, values, zobra, posts, techStack, packages, faqs } from './content.mjs';
+import { site, services, engagements, guarantees, process as steps, values, posts, techStack, packages, faqs } from './content.mjs';
 
 const OUT = 'dist';
 const OG = existsSync('assets/og-image.png');
@@ -16,7 +16,7 @@ const nav = [
   ['/work/', 'Work'],
   ['/engagement/', 'How we work'],
   ['/about/', 'About'],
-  ['/blog/', 'Blog'],
+  ...(posts.length ? [['/blog/', 'Blog']] : []),
 ];
 
 const profileLinks = [
@@ -73,11 +73,11 @@ ${body}
   <div class="wrap footer-grid">
     <div>
       <a class="logo" href="/" aria-label="${esc(site.name)} home">${LOGO}</a>
-      <p class="muted">A product and services company. Makers of ZOBRA.</p>
+      <p class="muted">A product and services company.</p>
       ${profileLinks ? `<p class="profiles">${profileLinks}</p>` : ''}
     </div>
     <div><h4>Services</h4><ul>${services.map((s) => `<li><a href="/services/${s.slug}/">${esc(s.title)}</a></li>`).join('')}</ul></div>
-    <div><h4>Company</h4><ul><li><a href="/work/">Work</a></li><li><a href="/technology/">Technology</a></li><li><a href="/engagement/">How we work</a></li><li><a href="/about/">About</a></li><li><a href="/careers/">Careers</a></li><li><a href="/blog/">Blog</a></li><li><a href="/engagement/#faq">FAQ</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="/work/">Work</a></li><li><a href="/technology/">Technology</a></li><li><a href="/engagement/">How we work</a></li><li><a href="/about/">About</a></li><li><a href="/careers/">Careers</a></li>${posts.length ? '<li><a href="/blog/">Blog</a></li>' : ''}<li><a href="/engagement/#faq">FAQ</a></li></ul></div>
     <div><h4>Contact</h4><ul>${contactBits}<li><a href="/contact/">Start a project</a></li></ul></div>
   </div>
   <div class="wrap footer-bottom">
@@ -126,10 +126,6 @@ const serviceCards = () => `<ol class="svc-list">${services.map((s, i) => `
 
 const statsBar = () => site.stats.length ? `<div class="stats">${site.stats.map((s) => `<div><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join('')}</div>` : '';
 
-const metricCards = () => `<div class="metrics">${zobra.metrics.map((m) => `<div><strong>${esc(m.value)}</strong><span>${esc(m.label)}</span></div>`).join('')}</div>`;
-
-const phone = (shot, cls = '', eager = false) => shot ? `<figure class="phone ${cls}"><img src="${esc(shot.src)}" alt="${esc(shot.alt)}" width="390" height="844"${eager ? '' : ' loading="lazy"'}></figure>` : '';
-
 const testimonials = () => site.testimonials.length ? `
 <section><div class="wrap">
   ${secHead('—', 'Clients', 'What our clients say')}
@@ -146,14 +142,6 @@ const logos = () => site.clients.length ? `
 
 const processSteps = () => `<ol class="timeline">${steps.map((s, i) => `<li><span class="t-num">0${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>`;
 
-const zobraMedia = () => (zobra.screenshots.length || zobra.video || zobra.playStore) ? `
-<section><div class="wrap">
-  ${secHead('—', 'Screens', 'See it in action', 'Real screens from the ZOBRA staging app, with test stores and test orders.')}
-  ${zobra.video ? `<div class="video"><iframe src="${esc(zobra.video)}" title="ZOBRA demo video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
-  ${zobra.screenshots.length ? `<div class="shots">${zobra.screenshots.map((i) => phone(i)).join('')}</div>` : ''}
-  ${zobra.playStore ? `<p class="mt"><a class="btn btn-primary" href="${esc(zobra.playStore)}" rel="noopener">Get it on Google Play</a></p>` : ''}
-</div></section>` : '';
-
 const priceFor = (key) => site.prices[key] ? esc(site.prices[key]) : 'Get a quote';
 
 const pages = [];
@@ -163,7 +151,7 @@ const add = (p) => pages.push(p);
 add({
   path: '/',
   title: 'Home',
-  description: `${site.name} designs and builds websites, web apps, Android and iOS apps, backends and cloud systems for businesses in India and abroad. Makers of ZOBRA. Open for projects.`,
+  description: `${site.name} designs and builds websites, web apps, Android and iOS apps, backends and cloud systems for businesses in India and abroad. Open for projects.`,
   jsonLd: {
     '@context': 'https://schema.org', '@type': 'Organization', name: site.name,
     ...(site.domain && { url: site.domain }), ...(site.email && { email: site.email }), ...(site.phone && { telephone: site.phone }),
@@ -175,20 +163,15 @@ add({
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>We build marketplace, delivery and booking apps for Indian businesses.</h1>
-      <p class="lead">${esc(site.name)} is a Chennai product studio. We built ZOBRA, our own hyperlocal delivery platform, and we design and build websites, web apps and Android and iOS apps for businesses that want the same quality.</p>
+      <p class="lead">${esc(site.name)} is a Chennai product studio. We design and build websites, web apps and Android and iOS apps, from the first idea to a live product with real users.</p>
       <div class="cta">
         <a class="btn btn-primary" href="/contact/">${site.freeConsultation ? 'Book a free consultation' : 'Tell us about your project'}</a>
-        <a class="btn btn-ghost" href="/work/zobra/">See how we built ZOBRA</a>
+        <a class="btn btn-ghost" href="/services/">See what we build</a>
       </div>
       <p class="kicker">Open for new projects in Navalur, Chennai</p>
     </div>
     <div class="hero-visual">
       <img class="hero-map" src="/assets/hero-map.svg" alt="" width="600" height="560">
-      ${phone(zobra.screenshots[0], 'p-back', true)}
-      ${phone(zobra.screenshots[2], 'p-front', true)}
-      <span class="chip c1"><b>10 min</b> store accept window</span>
-      <span class="chip c2"><b>2 codes</b> at pickup &amp; drop</span>
-      <span class="chip c3"><b>Radius</b> checked on the server</span>
     </div>
   </div>
   ${site.stats.length ? `<div class="wrap">${statsBar()}</div>` : ''}
@@ -202,18 +185,6 @@ ${logos()}
   ${serviceCards()}
 </div></section>
 
-<section class="product"><div class="wrap product-grid">
-  <div>
-    <h2>ZOBRA: your neighbourhood shops, delivered.</h2>
-    <p class="lead">${esc(zobra.summary)} We designed and built every part of it: customer app, partner app, seller portal, admin console and backend.</p>
-    ${metricCards()}
-    <div class="cta"><a class="btn btn-gold" href="/work/zobra/">Read the case study</a></div>
-  </div>
-  <div class="phones" aria-label="ZOBRA screens">
-    ${phone(zobra.screenshots[1], 'p1')}${phone(zobra.screenshots[3], 'p2')}
-  </div>
-</div></section>
-
 <section><div class="wrap">
   ${secHead('03', 'Process', 'A simple process, with you at every step')}
   ${processSteps()}
@@ -225,10 +196,10 @@ ${logos()}
   <p class="mt"><a class="text-link" href="/engagement/">Compare engagement models and FAQ</a></p>
 </div></section>
 ${testimonials()}
-<section><div class="wrap">
+${posts.length ? `<section><div class="wrap">
   ${secHead('05', 'From the blog', 'What we’re learning')}
   <div class="posts">${posts.slice(0, 3).map(postCard).join('')}</div>
-</div></section>
+</div></section>` : ''}
 ${ctaBand()}`,
 });
 
@@ -266,11 +237,6 @@ for (const s of services) {
       <h3>Technology</h3>
       <div class="stack">${s.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     </div>
-    <div class="card dark">
-      <h3>ZOBRA</h3>
-      <p>${esc(zobra.summary)}</p>
-      <a class="text-link light" href="/work/zobra/">Read how we built it</a>
-    </div>
     <div class="card">
       <h3>Start with a conversation</h3>
       <p>Tell us what you need. We reply ${esc(site.responseTime)}.</p>
@@ -306,62 +272,16 @@ ${ctaBand('Not sure which stack fits your project?', 'Tell us what you are build
 add({
   path: '/work/',
   title: 'Work',
-  description: 'Products and projects designed and built by Dollar Technologies, including ZOBRA, our hyperlocal shopping platform.',
+  description: 'Products and projects designed and built by Dollar Technologies.',
   body: `${pageHead('Work', 'What we have built', 'Case studies from our own products and client projects.', [[null, 'Work']])}
 <section><div class="wrap">
-  <a class="case card-link" href="/work/zobra/">
-    <div>
-      <h2>ZOBRA</h2>
-      <p class="lead">${esc(zobra.summary)}</p>
-      <div class="stack">${['Web app', 'Android apps', 'Backend', 'Maps & location', 'UI/UX'].map((t) => `<span>${t}</span>`).join('')}</div>
-      <span class="more">Read the case study</span>
-    </div>
-    <div class="phones small-phones">${phone(zobra.screenshots[0], 'p1')}${phone(zobra.screenshots[2], 'p2')}</div>
-  </a>
-  <div class="card mt center">
+  <div class="card center">
     <h3>Client case studies are on the way</h3>
     <p>We publish client work with permission. Ask us for references and examples relevant to your project.</p>
     <a class="btn btn-primary" href="/contact/">Ask for references</a>
   </div>
 </div></section>
 ${ctaBand()}`,
-});
-
-add({
-  path: '/work/zobra/',
-  title: 'ZOBRA case study',
-  description: 'How we designed and built ZOBRA: customer app, partner app for sellers and riders, admin console and a secure backend for hyperlocal delivery.',
-  body: `${pageHead('Case study · Our product', 'ZOBRA: neighbourhood shops, delivered', zobra.summary, [['/work/', 'Work'], [null, 'ZOBRA']])}
-<section><div class="wrap">${metricCards()}</div></section>
-<section class="soft"><div class="wrap two-col">
-  <div class="prose">
-    <h2>The challenge</h2>${zobra.challenge.map((p) => `<p>${esc(p)}</p>`).join('')}
-  </div>
-  <aside class="side"><div class="card">
-    <h3>At a glance</h3>
-    <dl class="facts">
-      <dt>Type</dt><dd>Our own product</dd>
-      <dt>Industry</dt><dd>Retail &amp; local delivery</dd>
-      <dt>Platforms</dt><dd>Web, Android (2 apps)</dd>
-      <dt>Status</dt><dd>${esc(zobra.status)}</dd>
-    </dl>
-  </div></aside>
-</div></section>
-${zobraMedia()}
-<section><div class="wrap">
-  <h2>What we built</h2>
-  <div class="grid four">${zobra.built.map((b) => `<div class="card"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`).join('')}</div>
-</div></section>
-<section class="product"><div class="wrap">
-  <h2>The details that make it trustworthy</h2>
-  <div class="grid four">${zobra.highlights.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div>
-</div></section>
-<section><div class="wrap">
-  <h2>Technology</h2>
-  <div class="stack">${zobra.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-  <p class="mt"><a class="text-link" href="/blog/building-a-hyperlocal-delivery-app/">Read 7 lessons from building a hyperlocal delivery app</a></p>
-</div></section>
-${ctaBand('Building a marketplace or delivery product?', 'We have solved these problems for our own product. Let us help with yours.')}`,
 });
 
 // ---------- Engagement ----------
@@ -411,7 +331,7 @@ add({
 <section><div class="wrap two-col">
   <div class="prose">
     <h2>Our story</h2>
-    <p>${esc(site.name)} ${site.founded ? `was founded in ${esc(site.founded)} and ` : ''}started by building our own product. ZOBRA connects neighbourhood shops with customers and local riders, and building it taught us what it really takes to run software that handles orders, money and people's addresses.</p>
+    <p>${esc(site.name)} ${site.founded ? `was founded in ${esc(site.founded)} and ` : ''}started by building our own products, and that taught us what it really takes to run software that handles orders, money and people's addresses.</p>
     <p>Today we put that experience to work for other businesses as well. We design and build websites, web apps, Android and iOS apps, backends and cloud systems, and we stay to support them after launch.</p>
   </div>
   <aside class="side"><div class="card">
@@ -448,7 +368,7 @@ add({
 <section><div class="wrap two-col">
   <div class="prose">
     <h2>Why work with us</h2>
-    ${list(['Work on our own product, ZOBRA, and on client projects', 'Own features end to end: design, database, app and release', 'Small team, real responsibility, direct access to the founders', 'Modern stack: Next.js, React, Node.js, Flutter, PostgreSQL, MongoDB and AWS'])}
+    ${list(['Work on our own products and on client projects', 'Own features end to end: design, database, app and release', 'Small team, real responsibility, direct access to the founders', 'Modern stack: Next.js, React, Node.js, Flutter, PostgreSQL, MongoDB and AWS'])}
     <h2>How we hire</h2>
     <ol class="numbered"><li><strong>Apply.</strong> Send your CV and links to work you are proud of.</li><li><strong>Conversation.</strong> A short call about you and the role.</li><li><strong>Practical task.</strong> A short task close to the real work, sized to respect your time.</li><li><strong>Offer.</strong> We decide quickly and tell you why either way.</li></ol>
   </div>
@@ -466,11 +386,11 @@ add({
 });
 
 // ---------- Blog ----------
-add({
+if (posts.length) add({
   path: '/blog/',
   title: 'Blog',
   description: 'Notes from building software products: marketplaces, delivery, mobile apps, backends, cloud and maps.',
-  body: `${pageHead('Blog', 'Notes from building products', 'What we learn while building ZOBRA and client projects.', [[null, 'Blog']])}
+  body: `${pageHead('Blog', 'Notes from building products', 'What we learn while building our products and client projects.', [[null, 'Blog']])}
 <section><div class="wrap"><div class="posts">${posts.map(postCard).join('')}</div></div></section>
 ${ctaBand()}`,
 });
@@ -544,7 +464,7 @@ add({
   description: `How ${site.name} handles information on this website.`,
   body: `${pageHead('Legal', 'Privacy policy', null, [[null, 'Privacy policy']])}
 <section><div class="wrap"><article class="prose article">${legalNote}
-<p>This policy explains what information ${esc(site.name)} ("we") collects through this website and how we use it. It covers this website only; our products, such as ZOBRA, have their own policies.</p>
+<p>This policy explains what information ${esc(site.name)} ("we") collects through this website and how we use it. It covers this website only; products we build have their own policies.</p>
 <h2>What we collect</h2>
 <p>The website does not use cookies, analytics or tracking. ${site.formEndpoint ? 'When you use the contact form, your message is sent through a form-handling service, which stores it and forwards it to our email.' : 'When you use the contact form, it opens your own email app with your message filled in; nothing is stored by the website itself.'} When you email us, we receive what you choose to send: usually your name, email address, phone number, company and project details.</p>
 <h2>How we use it</h2>

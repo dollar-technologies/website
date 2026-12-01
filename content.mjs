@@ -184,84 +184,11 @@ export const process = [
 ];
 
 export const values = [
-  { title: 'We build our own products', text: 'ZOBRA is ours. We know what it costs to run a product, not just to hand one over.' },
+  { title: 'We build our own products', text: 'We know what it costs to run a product, not just to hand one over.' },
   { title: 'Correct before clever', text: 'Money, stock and personal data are handled on the server and tested before launch.' },
   { title: 'Plain communication', text: 'Weekly demos, written decisions and no jargon. You always know where the project stands.' },
   { title: 'Small, senior team', text: 'The people you meet are the people who build your product.' },
 ];
 
-export const zobra = {
-  summary: 'A hyperlocal shopping platform that connects customers with verified neighbourhood stores and local delivery riders.',
-  metrics: [
-    { value: '3', label: 'apps from one codebase: customer app, partner app, admin console' },
-    { value: '78%', label: 'smaller first download after code splitting (1,763 kB → 390 kB)' },
-    { value: '234', label: 'automated security and regression checks on the database' },
-    { value: '10 min', label: 'store response window, with automatic cancel and stock restore' },
-  ],
-  challenge: [
-    'Neighbourhood stores in Indian cities sell to people within a few kilometres, but most have no online ordering. Large quick-commerce apps run their own dark stores and do not help the local shop.',
-    'We set out to build a platform where verified local stores sell online, local riders deliver, and the customer always orders from one store at a time, without mixing items from shops across the city.',
-  ],
-  built: [
-    { title: 'ZOBRA customer app', text: 'Android app and website. Customers find open stores on a map, browse, order with cash on delivery and track their rider.' },
-    { title: 'ZOBRA Partner app', text: 'One Android app for sellers and riders. Sellers accept orders, manage stock and outlets; riders pick up and deliver.' },
-    { title: 'Seller portal', text: 'Multi-outlet stores with their own hours, delivery radius, staff and stock. Catalogue import from Excel or CSV.' },
-    { title: 'Admin console', text: 'Seller verification, orders, cash reports, commission settings and review of customer issue reports.' },
-  ],
-  highlights: [
-    ['One store per cart', 'A cart can only hold items from one outlet; switching asks the customer first. The database enforces it, not just the screen.'],
-    ['Prices from the server', 'Checkout reads prices and stock from the database and places the order in one step, so a retry never creates a second order.'],
-    ['Store accepts within 10 minutes', 'Every order waits for the store. If no one answers, a scheduled job cancels it and puts the stock back.'],
-    ['Two-code handover', 'The store sees a pickup code, the customer a delivery code. Codes are stored hashed and lock after five wrong tries.'],
-    ['Delivery radius checked at checkout', 'An order is refused if the customer’s pin is outside the store’s delivery radius.'],
-    ['Rider privacy', 'A rider sees the customer’s address only after pickup is verified, and only until delivery.'],
-    ['Error monitoring without personal data', 'Crash reports strip names, emails, phone numbers and codes before they leave the phone.'],
-  ],
-  stack: ['React', 'TypeScript', 'Tailwind CSS', 'Capacitor (Android)', 'Supabase', 'PostgreSQL', 'Google Maps Platform', 'Vercel', 'Sentry'],
-  status: 'ZOBRA is being prepared for a pilot with local shops in Chennai.',
-  // Real screens from the ZOBRA staging app (test stores and test orders only). The first three are also used on Home.
-  screenshots: [
-    { src: '/assets/zobra/zobra-home.webp', alt: 'ZOBRA customer app home: delivery time, categories and stores near the customer' },
-    { src: '/assets/zobra/zobra-store.webp', alt: 'A verified store page in ZOBRA with opening hours, delivery time and cash on delivery' },
-    { src: '/assets/zobra/zobra-order.webp', alt: 'ZOBRA order tracking: placed, accepted by store, packed, on the way, delivered' },
-    { src: '/assets/zobra/zobra-seller.webp', alt: 'ZOBRA seller portal dashboard with revenue, orders and low-stock alerts' },
-  ],
-  video: '',       // YouTube embed URL, e.g. 'https://www.youtube-nocookie.com/embed/VIDEO_ID'
-  playStore: '',   // Google Play listing URL
-};
-
-export const posts = [
-  {
-    slug: 'building-a-hyperlocal-delivery-app',
-    title: '7 lessons from building a hyperlocal delivery app',
-    date: '2026-11-20',
-    description: 'What we learned building ZOBRA: carts, prices, store response times, handover codes, delivery radius and rider privacy.',
-    body: `
-<p>ZOBRA lets customers order from verified shops in their neighbourhood, with local riders doing the delivery. It looks like a simple shopping app. Underneath, it is a three-sided marketplace where customers, stores and riders all need to trust the same system. These are the lessons that shaped it.</p>
-
-<h2>1. One store per cart</h2>
-<p>Letting a customer mix items from three shops sounds friendly, until one rider has to visit three shops and one of them is out of stock. We allow one outlet per cart. If the customer adds something from another store, the app asks before switching. The rule lives in the database, so no screen or old app version can break it.</p>
-
-<h2>2. Never trust a price from the phone</h2>
-<p>The app shows prices, but checkout ignores them. The server reads the current price and stock, locks the stock rows, places the order and clears the cart in a single step. Each checkout has an idempotency key, so a customer tapping “Place order” twice on a slow network gets one order, not two.</p>
-
-<h2>3. Give the store a clock</h2>
-<p>A local shop is not a warehouse. The owner might be serving someone at the counter. Every new order waits for the store to accept it, for up to ten minutes. If no one answers, a scheduled job cancels it, puts the stock back and tells the customer why. The customer is never left waiting on an order nobody is preparing.</p>
-
-<h2>4. Two codes for the handover</h2>
-<p>At pickup the store reads out a code the rider enters; at the door the customer does the same. The rider never sees either code. Codes are random, stored hashed, expire after ten minutes and lock after five wrong tries. Cash on delivery is only marked collected after the delivery code is confirmed.</p>
-
-<h2>5. Check the distance on the server</h2>
-<p>Every store has a delivery radius. The customer drops a pin on a map at checkout, and the server refuses the order if the pin is outside the radius. The map is for convenience; the server check is what keeps riders from being sent across the city.</p>
-
-<h2>6. Riders see addresses only when they need them</h2>
-<p>Before pickup, a rider sees only the store. The customer’s address and pin appear after the pickup code is verified, and disappear after delivery. It is a small rule that matters a lot to customers sharing their home address.</p>
-
-<h2>7. Start with cash on delivery</h2>
-<p>Online payments bring gateways, webhooks, refunds and reconciliation. For a pilot with local shops, cash on delivery covers most customers. We built the order flow so a payment gateway can be added later without changing how orders work.</p>
-
-<h2>Building something similar?</h2>
-<p>If you are planning a delivery, booking or marketplace product, we are happy to share what we learned. <a href="/contact/">Tell us about your project.</a></p>
-`,
-  },
-];
+// Blog posts: { slug, title, date: 'YYYY-MM-DD', description, body (HTML) }. The Blog page and links appear once there is one.
+export const posts = [];
