@@ -518,6 +518,8 @@ for (const p of pages) {
   writeFileSync(file, layout(p));
 }
 cpSync('assets', join(OUT, 'assets'), { recursive: true });
+// Hostinger (LiteSpeed) does not pick up 404.html by itself.
+writeFileSync(join(OUT, '.htaccess'), 'ErrorDocument 404 /404.html');
 
 const indexable = pages.filter((p) => p.path !== '/404.html');
 if (site.domain) {
